@@ -1,7 +1,11 @@
 # Direct dependencies (intent). The pinned lock is requirements.txt.
-# Regenerate the lock with hashes:  uv pip compile requirements.in -o requirements.txt --generate-hashes
+# Regenerate the lock with hashes:  uv pip compile requirements.in -o requirements.txt --generate-hashes --python-version 3.13
 fastapi
-starlette>=1.6.0  # security floor: GHSA-82w8-qh3p-5jfq (request.form() DoS), patched in 1.3.1
+starlette>=1.10.0
+# Keep patched transitive dependencies when refreshing the lock.
+anyio>=4.14.2
+certifi>=2026.10.18
+urllib3>=2.8.0
 uvicorn[standard]
 sqlmodel
 proxmoxer
@@ -13,6 +17,6 @@ python-multipart
 itsdangerous
 PyYAML
 paramiko
-ansible-core
+ansible-core>=2.22.1,<2.23
 ansible-runner
 APScheduler

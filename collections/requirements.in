@@ -1,0 +1,3 @@
+# Build-only bundle for the collections copied in Dockerfile. Keep this release
+# compatible with the ansible-core minor version in ../requirements.in.
+ansible==15.1.0

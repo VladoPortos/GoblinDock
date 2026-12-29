@@ -16,7 +16,7 @@ contributions of all sizes are welcome.
 
 ```bash
 # 1. create a venv and install the hash-locked deps
-uv venv
+uv venv --python 3.13
 uv pip install --require-hashes -r requirements.txt
 
 # 2. run the test suite (each file is a standalone script)
@@ -36,7 +36,7 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 - **Database migrations:** SQLite columns are added by hand in `app/db.py` `_migrate()`
   (no Alembic). Adding a model column? Add it to both `models.py` and the `adds` dict.
 - **Dependencies:** edit `requirements.in`, then regenerate the lock with
-  `uv pip compile requirements.in -o requirements.txt --generate-hashes`. The repo
+  `uv pip compile requirements.in -o requirements.txt --generate-hashes --python-version 3.13`. The repo
   installs with `--require-hashes`, so every dependency must be pinned and hashed.
 - **Tests:** add a `tests/test_*.py` with plain `assert`s and a `__main__` runner that
   prints `… OK`. Cover new backend logic; the CI runs every `test_wave*.py`.

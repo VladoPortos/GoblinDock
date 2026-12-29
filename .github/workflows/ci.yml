@@ -47,6 +47,15 @@ jobs:
           build-args: GOBLINDOCK_BUILD=pr-${{ github.event.pull_request.number || 'ci' }}@${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Verify bundled Ansible modules
+        env:
+          IMAGE: goblindock:pr-${{ github.event.pull_request.number || 'ci' }}
+        run: |
+          modules=(ansible.posix.authorized_key ansible.posix.mount ansible.posix.sysctl
+                   community.general.ufw community.docker.docker_container
+                   community.postgresql.postgresql_user community.postgresql.postgresql_db)
+          docker run --rm "$IMAGE" ansible-doc --json "${modules[@]}" |
+            python3 -c 'import json, sys; sys.exit(not set(sys.argv[1:]) <= json.load(sys.stdin).keys())' "${modules[@]}"
       - name: Smoke test container startup
         env:
           IMAGE: goblindock:pr-${{ github.event.pull_request.number || 'ci' }}
