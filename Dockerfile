@@ -1,6 +1,6 @@
 # GoblinDock — single-container Proxmox control panel (FastAPI + worker + SPA).
-# Base pinned by digest for reproducibility (python:3.12-slim at build time).
-FROM python:3.12-slim@sha256:57cd7c3a7a273101a6485ba99423ee568157882804b1124b4dd04266317710de AS base
+# Base pinned by digest for reproducibility (python:3.13-slim at build time).
+FROM python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS base
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -22,10 +22,18 @@ COPY requirements.txt .
 # requirements.txt (supply-chain integrity — a compromised index can't swap a wheel).
 RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
-# Ansible collections used by the pre-built blocks. Installed to a system path so
-# they resolve regardless of the runtime uid/HOME (ANSIBLE_COLLECTIONS_PATH default).
-COPY collections/requirements.yml ./collections/requirements.yml
-RUN ansible-galaxy collection install -r collections/requirements.yml -p /usr/share/ansible/collections
+# Use the hash-locked Ansible distribution for collections without depending on
+# Galaxy at build time. Keep only the blocks' collections and their shared library.
+COPY collections/requirements.txt ./collections/requirements.txt
+RUN pip install --no-cache-dir --require-hashes --no-deps --only-binary=:all: \
+        --target /tmp/bundle -r collections/requirements.txt \
+    && dest=/usr/share/ansible/collections/ansible_collections \
+    && mkdir -p "$dest/ansible" "$dest/community" \
+    && for collection in ansible/posix community/general community/docker \
+        community/postgresql community/library_inventory_filtering_v1; do \
+        mv "/tmp/bundle/ansible_collections/$collection" "$dest/$collection" || exit 1; \
+    done \
+    && rm -rf /tmp/bundle
 
 # Application + static SPA (React is vendored under web/vendor — no CDN).
 COPY app ./app

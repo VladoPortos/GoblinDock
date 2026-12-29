@@ -89,7 +89,7 @@ open http://localhost:8080
 
 > The image is published at **`ghcr.io/vladoportos/goblindock`** — multi-arch
 > (amd64 · arm64). Tags: `latest` (newest release), `main` (rolling, from the default
-> branch), and semver (`2.8.1`, `2.8`). The compose files pull `:latest` by default.
+> branch), and semver (`2.8.2`, `2.8`). The compose files pull `:latest` by default.
 
 The first load shows **"Create the first admin account"**. With the dev override the
 Proxmox connection is auto-seeded from `PROXMOX_*` (`GOBLINDOCK_SEED_PROXMOX=true`); in
@@ -313,7 +313,7 @@ it falls back to native cloud-init.
   touch a VM outside its window), an SSRF check on image URLs (https + public IPs only),
   CSRF synchronizer tokens, security headers + CSP, self-hosted fonts.
 - **Container** — non-root, digest-pinned base, version-pinned deps (`requirements.txt`)
-  and pinned Ansible collections (`collections/requirements.yml`).
+  and pinned Ansible collections (`collections/requirements.txt`).
 - A clock-skew-tolerant session signer (WSL2/VM clocks can jump backwards and otherwise
   invalidate fresh cookies).
 
